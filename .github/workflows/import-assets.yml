@@ -1,0 +1,32 @@
+name: Import laboratory website assets
+
+on:
+  push:
+    branches: [publish-lab-site-20261219]
+    paths:
+      - .github/workflows/import-assets.yml
+      - .github/import_assets.py
+      - .github/migration-assets.json
+
+permissions:
+  contents: write
+
+jobs:
+  import-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: publish-lab-site-20261219
+      - name: Import and verify photographs and documents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/import_assets.py
+      - name: Save verified website assets
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets documents
+          git commit -m 'Import verified laboratory photographs and documents'
+          git push origin HEAD:publish-lab-site-20261219
